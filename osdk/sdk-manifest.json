@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cowork-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCowork",
+  "ontologySha256": "7a804a58d2783db13f0b9ec0e2b9e41a13f506ab52db356cc2f48cb07eca9318",
+  "ontologyMetadataSha256": "f63b70157b6200c8226dff4bf83f62aa881b883e462fbab078f696d075bb24e1",
+  "sdkTreeSha256": "a4f796b2a753622abae9da08afd053ec440e322c86c831c3214b3cf3c043dc62",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "3c793244052b85d8bc5e38f4aac2bbe99bf731ff0a1fedf8bfed0991a4567b06"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "00da3c6899f0c7329005ab03927eec1be2a2c87064e8a8a47460409aaebb9d43"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "5c0fc748e4657112a5b531b11d3bdc433bff5cd1b5088b3bc1f4055c4ef28423"
+    },
+    {
+      "path": "sdk/ontology/actions/compileCoworkWorkerBundle.ts",
+      "sha256": "d6d1444d0ec501435dc8f292e3acb257724ea703601b20db646f18bea462498f"
+    },
+    {
+      "path": "sdk/ontology/actions/qualifyCoworkKotobaIngress.ts",
+      "sha256": "74a30b41a8969dc51712e9d7a009c7d582e0d1e537083e59168a05ecebd0d303"
+    },
+    {
+      "path": "sdk/ontology/actions/recordCoworkMigration.ts",
+      "sha256": "ac3196d69eea75e076e44636c1ebddfd02d8ff05e9257f449646361019aa87b0"
+    },
+    {
+      "path": "sdk/ontology/actions/registerCoworkRouteHandler.ts",
+      "sha256": "614f642b53f313e961ce078049e9acd939a40c14132e2b33b0171f12d4b21b56"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyCoworkDocsClaims.ts",
+      "sha256": "3a074f18697c596b6bdfd03864974700b395781a902fd16e8548399d2e5d39b5"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "ccfa39f379dfcb7101bc41dbe15dc616408f7f424ea39f5c56edb9d02b63572a"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "9ec6b38dbe5b595bee8b25b5a98365709dba50b45b024d9d3e10c0ffdeb98199"
+    },
+    {
+      "path": "sdk/ontology/objects/CoworkBlueprintEntry.ts",
+      "sha256": "ceca4bf760d7d528786c997c939dca4e288a46fdd01ff6e831d12519d81b6285"
+    },
+    {
+      "path": "sdk/ontology/objects/CoworkKotobaScript.ts",
+      "sha256": "3152e2936f4563567336ee63e152fad7b405bcf0a753576b016a97faa5be4812"
+    },
+    {
+      "path": "sdk/ontology/objects/CoworkMigrationRecord.ts",
+      "sha256": "2abf865abac476cf11d426c4ce9890ebe2ed9c40291d1a42f662e0f73ad2161e"
+    },
+    {
+      "path": "sdk/ontology/objects/CoworkRouteHandler.ts",
+      "sha256": "45a3619cfebd82a163db2ba293a7b908463e48c30db18405640207c091e79f66"
+    },
+    {
+      "path": "sdk/ontology/objects/CoworkViewPage.ts",
+      "sha256": "48896b7740c86c1dfdb60127a9aaa581b58d286c6770d8d8b688092a8c9c277f"
+    },
+    {
+      "path": "sdk/ontology/objects/CoworkWorkerBundle.ts",
+      "sha256": "032f60a2f17405812b3cf83199bac4e4e0f9d0918b1afeae8f929b0e55dd261e"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
