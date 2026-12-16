@@ -2,7 +2,7 @@
   "actionTypes": {
     "compile-cowork-worker-bundle": {
       "apiName": "compile-cowork-worker-bundle",
-      "description": "Triggers a shadow-cljs compilation and records the output bundle path, export namespace, and build timestamp.",
+      "description": "Records a shadow-cljs compilation event, verifying that the output path matches wrangler.jsonc main.",
       "displayName": "Compile Cowork Worker Bundle",
       "operations": [
         {
@@ -11,15 +11,6 @@
         }
       ],
       "parameters": {
-        "buildTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "BuildTimestamp",
-          "required": false,
-          "typeClasses": []
-        },
         "bundlePath": {
           "dataType": {
             "type": "string"
@@ -27,6 +18,24 @@
           "description": "",
           "displayName": "BundlePath",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "compiledAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompiledAt",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -83,15 +92,6 @@
             }
           }
         },
-        "exportNamespace": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExportNamespace",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -127,13 +127,40 @@
             }
           }
         },
-        "isVerified": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsVerified",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceEntryNs": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceEntryNs",
+          "required": true,
+          "typeClasses": []
+        },
+        "targetFormat": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetFormat",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -154,13 +181,13 @@
           "required": true,
           "typeClasses": []
         },
-        "wranglerMainRef": {
+        "wranglerMainMatches": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "WranglerMainRef",
-          "required": true,
+          "displayName": "WranglerMainMatches",
+          "required": false,
           "typeClasses": []
         }
       },
@@ -169,7 +196,7 @@
     },
     "qualify-cowork-kotoba-ingress": {
       "apiName": "qualify-cowork-kotoba-ingress",
-      "description": "Marks a .kotoba script as having passed ingress capability qualification for native-aot or wasm-aot.",
+      "description": "Updates the ingress qualification mode of a Kotoba script artifact (native-aot, wasm-aot, or pending).",
       "displayName": "Qualify Cowork Kotoba Ingress",
       "operations": [
         {
@@ -178,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -232,6 +268,15 @@
             }
           }
         },
+        "executionSucceeded": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ExecutionSucceeded",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -267,21 +312,39 @@
             }
           }
         },
-        "ingressQualified": {
+        "ingressMode": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IngressQualified",
+          "displayName": "IngressMode",
           "required": true,
           "typeClasses": []
         },
-        "lastRun": {
+        "lastExecutedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastRun",
+          "displayName": "LastExecutedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -327,8 +390,8 @@
     },
     "record-cowork-migration": {
       "apiName": "record-cowork-migration",
-      "description": "Logs a runtime migration event with source/target runtimes, date, and completion status.",
-      "displayName": "Record Cowork Migration",
+      "description": "Logs a migration step from the TypeScript/Svelte stack to ClojureScript per ADR-0001.",
+      "displayName": "Record Cowork Migration Step",
       "operations": [
         {
           "objectTypeApiName": "CoworkMigrationRecord",
@@ -336,6 +399,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedAt",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -390,6 +471,15 @@
             }
           }
         },
+        "fromStack": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FromStack",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -425,21 +515,12 @@
             }
           }
         },
-        "isComplete": {
+        "migrationCompleted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsComplete",
-          "required": false,
-          "typeClasses": []
-        },
-        "migrationDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "MigrationDate",
+          "displayName": "MigrationCompleted",
           "required": false,
           "typeClasses": []
         },
@@ -452,21 +533,30 @@
           "required": true,
           "typeClasses": []
         },
-        "sourceRuntime": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceRuntime",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "targetRuntime": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetRuntime",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "toStack": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ToStack",
           "required": true,
           "typeClasses": []
         },
@@ -492,9 +582,203 @@
       "rid": "ri.action.record-cowork-migration",
       "status": "ACTIVE"
     },
+    "register-cowork-blueprint-entry": {
+      "apiName": "register-cowork-blueprint-entry",
+      "description": "Registers a new blueprint classification entry with ISIC Rev.5 code and domain scope from blueprint.edn.",
+      "displayName": "Register Cowork Blueprint Entry",
+      "operations": [
+        {
+          "objectTypeApiName": "CoworkBlueprintEntry",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "blueprintId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BlueprintId",
+          "required": true,
+          "typeClasses": []
+        },
+        "blueprintName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "BlueprintName",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "domainScope": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DomainScope",
+          "required": false,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isicRev5Code": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "IsicRev5Code",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.register-cowork-blueprint-entry",
+      "status": "ACTIVE"
+    },
     "register-cowork-route-handler": {
       "apiName": "register-cowork-route-handler",
-      "description": "Registers a new route handler in the .cljc routing decision layer, assigning a route pattern and handler function name.",
+      "description": "Registers a new decision-shaped route handler from the .cljc source, marking its testability without a browser.",
       "displayName": "Register Cowork Route Handler",
       "operations": [
         {
@@ -503,6 +787,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -592,30 +885,39 @@
             }
           }
         },
-        "handlerName": {
+        "handlerNs": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "HandlerName",
+          "displayName": "HandlerNs",
           "required": true,
           "typeClasses": []
         },
-        "isActive": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsActive",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "lastModified": {
+        "registeredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastModified",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -625,6 +927,15 @@
           },
           "description": "",
           "displayName": "RoutePattern",
+          "required": true,
+          "typeClasses": []
+        },
+        "testableWithoutBrowser": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "TestableWithoutBrowser",
           "required": true,
           "typeClasses": []
         },
@@ -652,7 +963,7 @@
     },
     "verify-cowork-docs-claims": {
       "apiName": "verify-cowork-docs-claims",
-      "description": "Executes the verify-docs-claims Kotoba script to confirm that shadow output, wrangler main, and export ns names are aligned.",
+      "description": "Triggers re-verification of documentation claims against the repository tree, checking shadow output, wrangler main, and export ns alignment.",
       "displayName": "Verify Cowork Docs Claims",
       "operations": [
         {
@@ -661,6 +972,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -715,6 +1035,15 @@
             }
           }
         },
+        "executionSucceeded": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ExecutionSucceeded",
+          "required": false,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -750,21 +1079,39 @@
             }
           }
         },
-        "ingressQualified": {
+        "ingressMode": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IngressQualified",
+          "displayName": "IngressMode",
           "required": true,
           "typeClasses": []
         },
-        "lastRun": {
+        "lastExecutedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastRun",
+          "displayName": "LastExecutedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -811,117 +1158,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-cowork under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CoworkBlueprintEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -930,11 +1269,37 @@
       },
       "linkTypes": [
         {
-          "apiName": "classifiedBundles",
+          "apiName": "kotobaScripts",
           "cardinality": "MANY",
-          "displayName": "classifiedBundles",
-          "linkTypeRid": "ri.CoworkBlueprintEntry.cowork-blueprint-classifies-worker.CoworkWorkerBundle",
+          "displayName": "kotobaScripts",
+          "linkTypeRid": "ri.CoworkBlueprintEntry.cowork-blueprint-has-kotoba-script.CoworkKotobaScript",
+          "objectTypeApiName": "CoworkKotobaScript",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "workerBundles",
+          "cardinality": "MANY",
+          "displayName": "workerBundles",
+          "linkTypeRid": "ri.CoworkBlueprintEntry.cowork-blueprint-has-worker-bundle.CoworkWorkerBundle",
           "objectTypeApiName": "CoworkWorkerBundle",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.cowork-graph-connector-to-repository-anchor.CoworkBlueprintEntry",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.cowork-graph-connector-to-canonical-parent.CoworkBlueprintEntry",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -942,7 +1307,7 @@
         "aliases": [],
         "apiName": "CoworkBlueprintEntry",
         "datasources": [],
-        "description": "A registry entry in blueprint.edn that classifies the appview by ISIC code and domain.",
+        "description": "A governed blueprint classification entry from blueprint.edn, binding ISIC Rev.5 codes to domain scope.",
         "displayName": "Cowork Blueprint Entry",
         "icon": {
           "color": "#2D72D2",
@@ -964,6 +1329,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "blueprintName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "BlueprintName",
+            "rid": "ri.CoworkBlueprintEntry.blueprintName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoworkBlueprintEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -976,12 +1365,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "domainClassification": {
+          "domainScope": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DomainClassification",
-            "rid": "ri.CoworkBlueprintEntry.domainClassification",
+            "displayName": "DomainScope",
+            "rid": "ri.CoworkBlueprintEntry.domainScope",
             "status": {
               "type": "active"
             },
@@ -1036,24 +1425,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isicCode": {
+          "isicRev5Code": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "IsicCode",
-            "rid": "ri.CoworkBlueprintEntry.isicCode",
+            "displayName": "IsicRev5Code",
+            "rid": "ri.CoworkBlueprintEntry.isicRev5Code",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registryStatus": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RegistryStatus",
-            "rid": "ri.CoworkBlueprintEntry.registryStatus",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoworkBlueprintEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.CoworkBlueprintEntry.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoworkBlueprintEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1094,7 +1507,7 @@
     "CoworkKotobaScript": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1103,10 +1516,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "verifiedBundles",
+          "apiName": "blueprintEntry",
+          "cardinality": "ONE",
+          "displayName": "blueprintEntry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CoworkBlueprintEntry.cowork-blueprint-has-kotoba-script.CoworkKotobaScript",
+          "objectTypeApiName": "CoworkBlueprintEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "producedBundles",
           "cardinality": "MANY",
-          "displayName": "verifiedBundles",
-          "linkTypeRid": "ri.CoworkKotobaScript.cowork-kotoba-verifies-bundle.CoworkWorkerBundle",
+          "displayName": "producedBundles",
+          "linkTypeRid": "ri.CoworkKotobaScript.cowork-kotoba-script-produces-worker-bundle.CoworkWorkerBundle",
           "objectTypeApiName": "CoworkWorkerBundle",
           "status": "ACTIVE"
         }
@@ -1115,7 +1537,7 @@
         "aliases": [],
         "apiName": "CoworkKotobaScript",
         "datasources": [],
-        "description": "A .kotoba S-form script used for rendering, smoke testing, or documentation verification.",
+        "description": "A Kotoba S-form script artifact used for rendering, smoke-testing, or doc-claim verification.",
         "displayName": "Cowork Kotoba Script",
         "icon": {
           "color": "#2D72D2",
@@ -1125,6 +1547,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoworkKotobaScript.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1173,6 +1607,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "executionSucceeded": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ExecutionSucceeded",
+            "rid": "ri.CoworkKotobaScript.executionSucceeded",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1185,24 +1631,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ingressQualified": {
+          "ingressMode": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IngressQualified",
-            "rid": "ri.CoworkKotobaScript.ingressQualified",
+            "displayName": "IngressMode",
+            "rid": "ri.CoworkKotobaScript.ingressMode",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastRun": {
+          "lastExecutedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastRun",
-            "rid": "ri.CoworkKotobaScript.lastRun",
+            "displayName": "LastExecutedAt",
+            "rid": "ri.CoworkKotobaScript.lastExecutedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoworkKotobaScript.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoworkKotobaScript.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1267,7 +1737,7 @@
     "CoworkMigrationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1276,11 +1746,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "migratedHandlers",
+          "apiName": "coveredBundles",
           "cardinality": "MANY",
-          "displayName": "migratedHandlers",
-          "linkTypeRid": "ri.CoworkMigrationRecord.cowork-migration-targets-route.CoworkRouteHandler",
-          "objectTypeApiName": "CoworkRouteHandler",
+          "displayName": "coveredBundles",
+          "linkTypeRid": "ri.CoworkMigrationRecord.cowork-migration-record-covers-worker-bundle.CoworkWorkerBundle",
+          "objectTypeApiName": "CoworkWorkerBundle",
           "status": "ACTIVE"
         }
       ],
@@ -1288,7 +1758,7 @@
         "aliases": [],
         "apiName": "CoworkMigrationRecord",
         "datasources": [],
-        "description": "A record tracking the migration of a component from one runtime (TypeScript/Svelte) to another (ClojureScript/Kotoba).",
+        "description": "A record of a migration step from the TypeScript/Svelte appview to ClojureScript, tracked per ADR-0001.",
         "displayName": "Cowork Migration Record",
         "icon": {
           "color": "#2D72D2",
@@ -1298,6 +1768,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoworkMigrationRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.CoworkMigrationRecord.completedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1346,6 +1840,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "fromStack": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FromStack",
+            "rid": "ri.CoworkMigrationRecord.fromStack",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1358,24 +1864,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isComplete": {
+          "migrationCompleted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsComplete",
-            "rid": "ri.CoworkMigrationRecord.isComplete",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "migrationDate": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "MigrationDate",
-            "rid": "ri.CoworkMigrationRecord.migrationDate",
+            "displayName": "MigrationCompleted",
+            "rid": "ri.CoworkMigrationRecord.migrationCompleted",
             "status": {
               "type": "active"
             },
@@ -1394,24 +1888,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceRuntime": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceRuntime",
-            "rid": "ri.CoworkMigrationRecord.sourceRuntime",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoworkMigrationRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetRuntime": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetRuntime",
-            "rid": "ri.CoworkMigrationRecord.targetRuntime",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoworkMigrationRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "toStack": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ToStack",
+            "rid": "ri.CoworkMigrationRecord.toStack",
             "status": {
               "type": "active"
             },
@@ -1452,7 +1958,7 @@
     "CoworkRouteHandler": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1464,26 +1970,8 @@
           "apiName": "servedPages",
           "cardinality": "MANY",
           "displayName": "servedPages",
-          "linkTypeRid": "ri.CoworkRouteHandler.cowork-route-serves-view.CoworkViewPage",
+          "linkTypeRid": "ri.CoworkRouteHandler.cowork-route-handler-serves-view-page.CoworkViewPage",
           "objectTypeApiName": "CoworkViewPage",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "compilingBundle",
-          "cardinality": "ONE",
-          "displayName": "compilingBundle",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CoworkWorkerBundle.cowork-worker-compiles-route.CoworkRouteHandler",
-          "objectTypeApiName": "CoworkWorkerBundle",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "migrationRecord",
-          "cardinality": "ONE",
-          "displayName": "migrationRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CoworkMigrationRecord.cowork-migration-targets-route.CoworkRouteHandler",
-          "objectTypeApiName": "CoworkMigrationRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1491,7 +1979,7 @@
         "aliases": [],
         "apiName": "CoworkRouteHandler",
         "datasources": [],
-        "description": "A decision node in the .cljc routing layer that determines which handler responds to an incoming request.",
+        "description": "A decision-shaped route handler from src/cowork/route.cljc that determines which handler responds to a request.",
         "displayName": "Cowork Route Handler",
         "icon": {
           "color": "#2D72D2",
@@ -1501,6 +1989,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoworkRouteHandler.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1561,36 +2061,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "handlerName": {
+          "handlerNs": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "HandlerName",
-            "rid": "ri.CoworkRouteHandler.handlerName",
+            "displayName": "HandlerNs",
+            "rid": "ri.CoworkRouteHandler.handlerNs",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsActive",
-            "rid": "ri.CoworkRouteHandler.isActive",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoworkRouteHandler.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastModified": {
+          "registeredAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastModified",
-            "rid": "ri.CoworkRouteHandler.lastModified",
+            "displayName": "RegisteredAt",
+            "rid": "ri.CoworkRouteHandler.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoworkRouteHandler.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1603,6 +2115,18 @@
             },
             "displayName": "RoutePattern",
             "rid": "ri.CoworkRouteHandler.routePattern",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "testableWithoutBrowser": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "TestableWithoutBrowser",
+            "rid": "ri.CoworkRouteHandler.testableWithoutBrowser",
             "status": {
               "type": "active"
             },
@@ -1643,7 +2167,7 @@
     "CoworkViewPage": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1656,7 +2180,7 @@
           "cardinality": "ONE",
           "displayName": "servingHandler",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CoworkRouteHandler.cowork-route-serves-view.CoworkViewPage",
+          "linkTypeRid": "ri.CoworkRouteHandler.cowork-route-handler-serves-view-page.CoworkViewPage",
           "objectTypeApiName": "CoworkRouteHandler",
           "status": "ACTIVE"
         }
@@ -1665,7 +2189,7 @@
         "aliases": [],
         "apiName": "CoworkViewPage",
         "datasources": [],
-        "description": "A hiccup-rendered page definition in the view layer, representing a user-facing page served by the appview.",
+        "description": "A rendered view page artifact from src/cowork/view.cljc using jp-go-dds hiccup rendering.",
         "displayName": "Cowork View Page",
         "icon": {
           "color": "#2D72D2",
@@ -1675,24 +2199,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.CoworkViewPage.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoworkViewPage.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "designSystemRef": {
+          "createdAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DesignSystemRef",
-            "rid": "ri.CoworkViewPage.designSystemRef",
+            "displayName": "CreatedAt",
+            "rid": "ri.CoworkViewPage.createdAt",
             "status": {
               "type": "active"
             },
@@ -1747,24 +2271,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "pageName": {
+          "lastRenderedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "PageName",
-            "rid": "ri.CoworkViewPage.pageName",
+            "displayName": "LastRenderedAt",
+            "rid": "ri.CoworkViewPage.lastRenderedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "renderFunction": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RenderFunction",
-            "rid": "ri.CoworkViewPage.renderFunction",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoworkViewPage.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pageNs": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PageNs",
+            "rid": "ri.CoworkViewPage.pageNs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pageUrl": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PageUrl",
+            "rid": "ri.CoworkViewPage.pageUrl",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "renderFramework": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RenderFramework",
+            "rid": "ri.CoworkViewPage.renderFramework",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoworkViewPage.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1805,7 +2377,7 @@
     "CoworkWorkerBundle": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1814,29 +2386,30 @@
       },
       "linkTypes": [
         {
-          "apiName": "compiledHandlers",
-          "cardinality": "MANY",
-          "displayName": "compiledHandlers",
-          "linkTypeRid": "ri.CoworkWorkerBundle.cowork-worker-compiles-route.CoworkRouteHandler",
-          "objectTypeApiName": "CoworkRouteHandler",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "verifyingScript",
+          "apiName": "blueprintEntry",
           "cardinality": "ONE",
-          "displayName": "verifyingScript",
+          "displayName": "blueprintEntry",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CoworkKotobaScript.cowork-kotoba-verifies-bundle.CoworkWorkerBundle",
-          "objectTypeApiName": "CoworkKotobaScript",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "classifyingBlueprint",
-          "cardinality": "ONE",
-          "displayName": "classifyingBlueprint",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CoworkBlueprintEntry.cowork-blueprint-classifies-worker.CoworkWorkerBundle",
+          "linkTypeRid": "ri.CoworkBlueprintEntry.cowork-blueprint-has-worker-bundle.CoworkWorkerBundle",
           "objectTypeApiName": "CoworkBlueprintEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "migrationRecord",
+          "cardinality": "ONE",
+          "displayName": "migrationRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CoworkMigrationRecord.cowork-migration-record-covers-worker-bundle.CoworkWorkerBundle",
+          "objectTypeApiName": "CoworkMigrationRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "producingScript",
+          "cardinality": "ONE",
+          "displayName": "producingScript",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CoworkKotobaScript.cowork-kotoba-script-produces-worker-bundle.CoworkWorkerBundle",
+          "objectTypeApiName": "CoworkKotobaScript",
           "status": "ACTIVE"
         }
       ],
@@ -1844,7 +2417,7 @@
         "aliases": [],
         "apiName": "CoworkWorkerBundle",
         "datasources": [],
-        "description": "The compiled shadow-cljs ESM bundle that serves as the Cloudflare Worker entry point.",
+        "description": "A compiled shadow-cljs ESM bundle artifact referenced by wrangler.jsonc as the Worker main entry.",
         "displayName": "Cowork Worker Bundle",
         "icon": {
           "color": "#2D72D2",
@@ -1854,24 +2427,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "buildTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "BuildTimestamp",
-            "rid": "ri.CoworkWorkerBundle.buildTimestamp",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "bundlePath": {
             "dataType": {
               "type": "string"
             },
             "displayName": "BundlePath",
             "rid": "ri.CoworkWorkerBundle.bundlePath",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoworkWorkerBundle.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "compiledAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompiledAt",
+            "rid": "ri.CoworkWorkerBundle.compiledAt",
             "status": {
               "type": "active"
             },
@@ -1926,18 +2511,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "exportNamespace": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ExportNamespace",
-            "rid": "ri.CoworkWorkerBundle.exportNamespace",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1950,12 +2523,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.CoworkWorkerBundle.isVerified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoworkWorkerBundle.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoworkWorkerBundle.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceEntryNs": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceEntryNs",
+            "rid": "ri.CoworkWorkerBundle.sourceEntryNs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetFormat": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetFormat",
+            "rid": "ri.CoworkWorkerBundle.targetFormat",
             "status": {
               "type": "active"
             },
@@ -1986,12 +2595,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "wranglerMainRef": {
+          "wranglerMainMatches": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "WranglerMainRef",
-            "rid": "ri.CoworkWorkerBundle.wranglerMainRef",
+            "displayName": "WranglerMainMatches",
+            "rid": "ri.CoworkWorkerBundle.wranglerMainMatches",
             "status": {
               "type": "active"
             },
@@ -2004,54 +2613,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "coworkGraphConnectorGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "coworkGraphConnectorGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.cowork-graph-connector-to-repository-anchor.CoworkBlueprintEntry",
+          "objectTypeApiName": "CoworkBlueprintEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "coworkGraphConnectorDomainItems",
+          "cardinality": "MANY",
+          "displayName": "coworkGraphConnectorDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.cowork-graph-connector-to-canonical-parent.CoworkBlueprintEntry",
+          "objectTypeApiName": "CoworkBlueprintEntry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiCowork",
-    "description": "Ontology for the Cowork MCP bridge appview that routes requests, renders pages, and verifies build-artifact integrity across ClojureScript and Kotoba S-form boundaries.",
+    "description": "Ontology for the Cowork MCP bridge appview, governing blueprint entries, Kotoba scripts, worker bundles, route handlers, migration records, and view pages across the TypeScript-to-ClojureScript transi",
     "displayName": "Cowork Graph Connector Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cowork-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

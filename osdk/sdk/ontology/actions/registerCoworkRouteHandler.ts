@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerCoworkRouteHandler {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,29 +47,41 @@ export namespace registerCoworkRouteHandler {
       nullable: false;
       type: 'string';
     };
-    handlerName: {
-      displayName: 'HandlerName';
+    handlerNs: {
+      displayName: 'HandlerNs';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'boolean';
+      nullable: true;
+      type: 'string';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    registeredAt: {
+      displayName: 'RegisteredAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     routePattern: {
       displayName: 'RoutePattern';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    testableWithoutBrowser: {
+      displayName: 'TestableWithoutBrowser';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,9 +98,11 @@ export namespace registerCoworkRouteHandler {
   };
 
   /**
-   * Registers a new route handler in the .cljc routing decision layer, assigning a route pattern and handler function name.
+   * Registers a new decision-shaped route handler from the .cljc source, marking its testability without a browser.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,13 +113,17 @@ export namespace registerCoworkRouteHandler {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly handlerName: ActionParam.PrimitiveType<'string'>;
+    readonly handlerNs: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly routePattern: ActionParam.PrimitiveType<'string'>;
+
+    readonly testableWithoutBrowser: ActionParam.PrimitiveType<'boolean'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace registerCoworkRouteHandler {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new route handler in the .cljc routing decision layer, assigning a route pattern and handler function name.
+     * Registers a new decision-shaped route handler from the .cljc source, marking its testability without a browser.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerCoworkRouteHandler.Params,
@@ -124,28 +148,31 @@ export namespace registerCoworkRouteHandler {
 }
 
 /**
- * Registers a new route handler in the .cljc routing decision layer, assigning a route pattern and handler function name.
+ * Registers a new decision-shaped route handler from the .cljc source, marking its testability without a browser.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} handlerName
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
+ * @param {ActionParam.PrimitiveType<"string">} handlerNs
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} routePattern
+ * @param {ActionParam.PrimitiveType<"boolean">} testableWithoutBrowser
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerCoworkRouteHandler extends ActionDefinition<registerCoworkRouteHandler.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerCoworkRouteHandler';
-    description: 'Registers a new route handler in the .cljc routing decision layer, assigning a route pattern and handler function name.';
+    description: 'Registers a new decision-shaped route handler from the .cljc source, marking its testability without a browser.';
     displayName: 'Register Cowork Route Handler';
     modifiedEntities: {
       CoworkRouteHandler: {

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CoworkRouteHandler } from './CoworkRouteHandler.js';
+import type { CoworkWorkerBundle } from './CoworkWorkerBundle.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,39 @@ import type {
 
 export namespace CoworkMigrationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'fromStack'
     | 'governanceStatus'
-    | 'isComplete'
-    | 'migrationDate'
+    | 'migrationCompleted'
     | 'migrationId'
-    | 'sourceRuntime'
-    | 'targetRuntime'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'toStack'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly migratedHandlers: CoworkRouteHandler.ObjectSet;
+    readonly coveredBundles: CoworkWorkerBundle.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -62,21 +77,21 @@ export namespace CoworkMigrationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'FromStack'
+     */
+    readonly fromStack: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsComplete'
+     *   display name: 'MigrationCompleted'
      */
-    readonly isComplete: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'MigrationDate'
-     */
-    readonly migrationDate: $PropType['timestamp'] | undefined;
+    readonly migrationCompleted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +101,21 @@ export namespace CoworkMigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'SourceRuntime'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceRuntime: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetRuntime'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetRuntime: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ToStack'
+     */
+    readonly toStack: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface CoworkMigrationRecord extends $ObjectTypeDefinition {
     strictProps: CoworkMigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CoworkMigrationRecord';
-    description: 'A record tracking the migration of a component from one runtime (TypeScript/Svelte) to another (ClojureScript/Kotoba).';
+    description: 'A record of a migration step from the TypeScript/Svelte appview to ClojureScript, tracked per ADR-0001.';
     displayName: 'Cowork Migration Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface CoworkMigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      migratedHandlers: $ObjectMetadata.Link<CoworkRouteHandler, true>;
+      coveredBundles: $ObjectMetadata.Link<CoworkWorkerBundle, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,21 +218,21 @@ export interface CoworkMigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FromStack'
+       */
+      fromStack: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsComplete'
+       *   display name: 'MigrationCompleted'
        */
-      isComplete: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'MigrationDate'
-       */
-      migrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      migrationCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +242,21 @@ export interface CoworkMigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceRuntime'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceRuntime: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetRuntime'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetRuntime: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ToStack'
+       */
+      toStack: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

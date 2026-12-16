@@ -1,9 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CoworkRouteHandler } from './CoworkRouteHandler.js';
-import type { CoworkKotobaScript } from './CoworkKotobaScript.js';
 import type { CoworkBlueprintEntry } from './CoworkBlueprintEntry.js';
+import type { CoworkMigrationRecord } from './CoworkMigrationRecord.js';
+import type { CoworkKotobaScript } from './CoworkKotobaScript.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,38 +19,47 @@ import type {
 
 export namespace CoworkWorkerBundle {
   export type PropertyKeys =
-    | 'buildTimestamp'
     | 'bundlePath'
+    | 'canonicalTargetId'
+    | 'compiledAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'exportNamespace'
     | 'governanceStatus'
-    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceEntryNs'
+    | 'targetFormat'
     | 'updatedAt'
     | 'validationDigest'
-    | 'wranglerMainRef';
+    | 'wranglerMainMatches';
 
   export interface Links {
-    readonly classifyingBlueprint: $SingleLinkAccessor<CoworkBlueprintEntry>;
-    readonly compiledHandlers: CoworkRouteHandler.ObjectSet;
-    readonly verifyingScript: $SingleLinkAccessor<CoworkKotobaScript>;
+    readonly blueprintEntry: $SingleLinkAccessor<CoworkBlueprintEntry>;
+    readonly migrationRecord: $SingleLinkAccessor<CoworkMigrationRecord>;
+    readonly producingScript: $SingleLinkAccessor<CoworkKotobaScript>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
-     */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'BundlePath'
      */
     readonly bundlePath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompiledAt'
+     */
+    readonly compiledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -78,21 +87,33 @@ export namespace CoworkWorkerBundle {
     /**
      *   property status: active
      *
-     *   display name: 'ExportNamespace'
-     */
-    readonly exportNamespace: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceEntryNs'
+     */
+    readonly sourceEntryNs: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetFormat'
+     */
+    readonly targetFormat: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -108,9 +129,9 @@ export namespace CoworkWorkerBundle {
     /**
      *   property status: active
      *
-     *   display name: 'WranglerMainRef'
+     *   display name: 'WranglerMainMatches'
      */
-    readonly wranglerMainRef: $PropType['string'] | undefined;
+    readonly wranglerMainMatches: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -141,7 +162,7 @@ export interface CoworkWorkerBundle extends $ObjectTypeDefinition {
     strictProps: CoworkWorkerBundle.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CoworkWorkerBundle';
-    description: 'The compiled shadow-cljs ESM bundle that serves as the Cloudflare Worker entry point.';
+    description: 'A compiled shadow-cljs ESM bundle artifact referenced by wrangler.jsonc as the Worker main entry.';
     displayName: 'Cowork Worker Bundle';
     icon: {
       type: 'blueprint';
@@ -150,15 +171,15 @@ export interface CoworkWorkerBundle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classifyingBlueprint: $ObjectMetadata.Link<CoworkBlueprintEntry, false>;
-      compiledHandlers: $ObjectMetadata.Link<CoworkRouteHandler, true>;
-      verifyingScript: $ObjectMetadata.Link<CoworkKotobaScript, false>;
+      blueprintEntry: $ObjectMetadata.Link<CoworkBlueprintEntry, false>;
+      migrationRecord: $ObjectMetadata.Link<CoworkMigrationRecord, false>;
+      producingScript: $ObjectMetadata.Link<CoworkKotobaScript, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -167,15 +188,21 @@ export interface CoworkWorkerBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
-       */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'BundlePath'
        */
       bundlePath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompiledAt'
+       */
+      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +230,33 @@ export interface CoworkWorkerBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExportNamespace'
-       */
-      exportNamespace: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceEntryNs'
+       */
+      sourceEntryNs: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetFormat'
+       */
+      targetFormat: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,9 +272,9 @@ export interface CoworkWorkerBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WranglerMainRef'
+       *   display name: 'WranglerMainMatches'
        */
-      wranglerMainRef: $PropertyDef<'string', 'nullable', 'single'>;
+      wranglerMainMatches: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.CoworkWorkerBundle';
     status: 'ACTIVE';

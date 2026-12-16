@@ -2,6 +2,7 @@ export {
   compileCoworkWorkerBundle,
   qualifyCoworkKotobaIngress,
   recordCoworkMigration,
+  registerCoworkBlueprintEntry,
   registerCoworkRouteHandler,
   verifyCoworkDocsClaims,
 } from './ontology/actions.js';
@@ -17,6 +18,8 @@ export {
   CoworkRouteHandler,
   CoworkViewPage,
   CoworkWorkerBundle,
+  RepositoryAnchor,
+  SekaiShushuDomain,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

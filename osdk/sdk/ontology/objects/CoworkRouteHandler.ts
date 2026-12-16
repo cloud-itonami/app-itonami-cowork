@@ -2,8 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CoworkViewPage } from './CoworkViewPage.js';
-import type { CoworkWorkerBundle } from './CoworkWorkerBundle.js';
-import type { CoworkMigrationRecord } from './CoworkMigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,25 +17,32 @@ import type {
 
 export namespace CoworkRouteHandler {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'handlerName'
-    | 'isActive'
-    | 'lastModified'
+    | 'handlerNs'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'routePattern'
+    | 'testableWithoutBrowser'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly compilingBundle: $SingleLinkAccessor<CoworkWorkerBundle>;
-    readonly migrationRecord: $SingleLinkAccessor<CoworkMigrationRecord>;
     readonly servedPages: CoworkViewPage.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,27 +76,39 @@ export namespace CoworkRouteHandler {
     /**
      *   property status: active
      *
-     *   display name: 'HandlerName'
+     *   display name: 'HandlerNs'
      */
-    readonly handlerName: $PropType['string'] | undefined;
+    readonly handlerNs: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'RegisteredAt'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RoutePattern'
      */
     readonly routePattern: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TestableWithoutBrowser'
+     */
+    readonly testableWithoutBrowser: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +151,7 @@ export interface CoworkRouteHandler extends $ObjectTypeDefinition {
     strictProps: CoworkRouteHandler.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CoworkRouteHandler';
-    description: 'A decision node in the .cljc routing layer that determines which handler responds to an incoming request.';
+    description: 'A decision-shaped route handler from src/cowork/route.cljc that determines which handler responds to a request.';
     displayName: 'Cowork Route Handler';
     icon: {
       type: 'blueprint';
@@ -143,20 +160,24 @@ export interface CoworkRouteHandler extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      compilingBundle: $ObjectMetadata.Link<CoworkWorkerBundle, false>;
-      migrationRecord: $ObjectMetadata.Link<CoworkMigrationRecord, false>;
       servedPages: $ObjectMetadata.Link<CoworkViewPage, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,27 +211,39 @@ export interface CoworkRouteHandler extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HandlerName'
+       *   display name: 'HandlerNs'
        */
-      handlerName: $PropertyDef<'string', 'nullable', 'single'>;
+      handlerNs: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'RegisteredAt'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RoutePattern'
        */
       routePattern: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TestableWithoutBrowser'
+       */
+      testableWithoutBrowser: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

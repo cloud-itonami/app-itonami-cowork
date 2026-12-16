@@ -6,111 +6,137 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-cowork")
   (:iri-base "https://itonami.cloud/ns/cowork-graph-connector#")
-
-  (class :cowork-graph-connector/CoworkRouteHandler
-    (:extends [:kotoba/Resource])
-    (:implements [:cowork-graph-connector/DomainGovernedArtifact])
-    (:primary-key :cowork-graph-connector/entityId)
-    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/handlerName :cowork-graph-connector/routePattern :cowork-graph-connector/isActive :cowork-graph-connector/lastModified])
-    (:invariant "A route decision must be testable without a browser or build step; it must not reference any Request/Response types.")
-    (:meaning "Pure decision function in .cljc that selects which handler responds to a request without side effects."))
-
-  (class :cowork-graph-connector/CoworkViewPage
-    (:extends [:kotoba/Resource])
-    (:implements [:cowork-graph-connector/DomainGovernedArtifact])
-    (:primary-key :cowork-graph-connector/entityId)
-    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/pageName :cowork-graph-connector/renderFunction :cowork-graph-connector/designSystemRef])
-    (:invariant "No other source file in src/cowork may import or reference Request or Response types; only worker.cljs may do so.")
-    (:meaning "The single layer (worker.cljs) that is permitted to touch Request/Response objects."))
-
-  (class :cowork-graph-connector/CoworkWorkerBundle
-    (:extends [:kotoba/Resource])
-    (:implements [:cowork-graph-connector/DomainGovernedArtifact])
-    (:primary-key :cowork-graph-connector/entityId)
-    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/bundlePath :cowork-graph-connector/exportNamespace :cowork-graph-connector/wranglerMainRef :cowork-graph-connector/buildTimestamp :cowork-graph-connector/isVerified])
-    (:invariant "The shadow output path, wrangler.jsonc main field, and exported namespace name must all resolve to the same compilation unit; any mismatch c")
-    (:meaning "Structural invariant ensuring the compiled bundle, wrangler main, and export ns name are mutually consistent."))
-
-  (class :cowork-graph-connector/CoworkKotobaScript
-    (:extends [:kotoba/Resource])
-    (:implements [:cowork-graph-connector/DomainGovernedArtifact])
-    (:primary-key :cowork-graph-connector/entityId)
-    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/scriptPath :cowork-graph-connector/scriptPurpose :cowork-graph-connector/ingressQualified :cowork-graph-connector/lastRun])
-    (:invariant "When selecting a runtime for a new component, the highest-priority available runtime must be chosen; lower-priority runtimes are only used w")
-    (:meaning "Enforces the repo-wide runtime preference order: kotoba wasm > clojurewasm > ClojureScript > nbb."))
-
-  (class :cowork-graph-connector/CoworkMigrationRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:cowork-graph-connector/DomainGovernedArtifact])
-    (:primary-key :cowork-graph-connector/entityId)
-    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/migrationId :cowork-graph-connector/sourceRuntime :cowork-graph-connector/targetRuntime :cowork-graph-connector/migrationDate :cowork-graph-connector/isComplete])
-    (:invariant "Every external dependency in deps.edn must specify a git sha floor; silent riding of a sibling's version is prohibited.")
-    (:meaning "Guarantees that external library dependencies are pinned to explicit minimum versions rather than floating."))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :cowork-graph-connector/CoworkBlueprintEntry
     (:extends [:kotoba/Resource])
-    (:implements [:cowork-graph-connector/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :cowork-graph-connector/entityId)
-    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/blueprintId :cowork-graph-connector/isicCode :cowork-graph-connector/domainClassification :cowork-graph-connector/registryStatus])
+    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/blueprintId :cowork-graph-connector/blueprintName :cowork-graph-connector/isicRev5Code :cowork-graph-connector/domainScope :cowork-graph-connector/registeredAt])
+    (:invariant "Every CoworkBlueprintEntry must carry a valid ISIC Rev.5 code checked against the cloud-itonami/app-itonami-org-un-isic structure table.")
+    (:meaning "governance"))
+
+  (class :cowork-graph-connector/CoworkKotobaScript
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cowork-graph-connector/entityId)
+    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/scriptPath :cowork-graph-connector/scriptPurpose :cowork-graph-connector/ingressMode :cowork-graph-connector/lastExecutedAt :cowork-graph-connector/executionSucceeded])
+    (:invariant "A CoworkWorkerBundle's bundlePath must match the wrangler.jsonc main field and the shadow-cljs output target simultaneously.")
+    (:meaning "integrity"))
+
+  (class :cowork-graph-connector/CoworkWorkerBundle
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cowork-graph-connector/entityId)
+    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/bundlePath :cowork-graph-connector/sourceEntryNs :cowork-graph-connector/targetFormat :cowork-graph-connector/compiledAt :cowork-graph-connector/wranglerMainMatches])
+    (:invariant "A CoworkMigrationRecord cannot be marked completedAt unless migrationCompleted is true and the covered WorkerBundle has wranglerMainMatches")
+    (:meaning "audit"))
+
+  (class :cowork-graph-connector/CoworkRouteHandler
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cowork-graph-connector/entityId)
+    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/handlerNs :cowork-graph-connector/routePattern :cowork-graph-connector/testableWithoutBrowser :cowork-graph-connector/registeredAt])
+    (:invariant "A CoworkRouteHandler must be testableWithoutBrowser if its handlerNs resolves to a pure .cljc source file.")
+    (:meaning "routing"))
+
+  (class :cowork-graph-connector/CoworkMigrationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cowork-graph-connector/entityId)
+    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/migrationId :cowork-graph-connector/fromStack :cowork-graph-connector/toStack :cowork-graph-connector/completedAt :cowork-graph-connector/migrationCompleted])
+    (:invariant "A CoworkKotobaScript with ingressMode 'pending' must not be linked to any CoworkWorkerBundle until ingress is qualified to native-aot or was")
+    (:meaning "admission"))
+
+  (class :cowork-graph-connector/CoworkViewPage
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :cowork-graph-connector/entityId)
+    (:required [:cowork-graph-connector/entityId :cowork-graph-connector/pageNs :cowork-graph-connector/renderFramework :cowork-graph-connector/pageUrl :cowork-graph-connector/lastRenderedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A registry entry in blueprint.edn that classifies the appview by ISIC code and domain."))
+    (:meaning "A rendered view page artifact from src/cowork/view.cljc using jp-go-dds hiccup rendering."))
 
-  (relation :cowork-graph-connector/coworkRouteServesView
-    (:from :cowork-graph-connector/CoworkRouteHandler)
-    (:to :cowork-graph-connector/CoworkViewPage)
+  (relation :cowork-graph-connector/coworkBlueprintHasKotobaScript
+    (:from :cowork-graph-connector/CoworkBlueprintEntry)
+    (:to :cowork-graph-connector/CoworkKotobaScript)
     (:foreign-key :cowork-graph-connector/entityId))
 
-  (relation :cowork-graph-connector/coworkWorkerCompilesRoute
-    (:from :cowork-graph-connector/CoworkWorkerBundle)
-    (:to :cowork-graph-connector/CoworkRouteHandler)
-    (:foreign-key :cowork-graph-connector/entityId))
-
-  (relation :cowork-graph-connector/coworkKotobaVerifiesBundle
-    (:from :cowork-graph-connector/CoworkKotobaScript)
-    (:to :cowork-graph-connector/CoworkWorkerBundle)
-    (:foreign-key :cowork-graph-connector/entityId))
-
-  (relation :cowork-graph-connector/coworkMigrationTargetsRoute
-    (:from :cowork-graph-connector/CoworkMigrationRecord)
-    (:to :cowork-graph-connector/CoworkRouteHandler)
-    (:foreign-key :cowork-graph-connector/entityId))
-
-  (relation :cowork-graph-connector/coworkBlueprintClassifiesWorker
+  (relation :cowork-graph-connector/coworkBlueprintHasWorkerBundle
     (:from :cowork-graph-connector/CoworkBlueprintEntry)
     (:to :cowork-graph-connector/CoworkWorkerBundle)
     (:foreign-key :cowork-graph-connector/entityId))
 
-  (action :cowork-graph-connector/register-cowork-route-handler
-    (:target :cowork-graph-connector/CoworkRouteHandler)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Registers a new route handler in the .cljc routing decision layer, assigning a route pattern and handler function name."))
+  (relation :cowork-graph-connector/coworkRouteHandlerServesViewPage
+    (:from :cowork-graph-connector/CoworkRouteHandler)
+    (:to :cowork-graph-connector/CoworkViewPage)
+    (:foreign-key :cowork-graph-connector/entityId))
 
-  (action :cowork-graph-connector/compile-cowork-worker-bundle
-    (:target :cowork-graph-connector/CoworkWorkerBundle)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Triggers a shadow-cljs compilation and records the output bundle path, export namespace, and build timestamp."))
+  (relation :cowork-graph-connector/coworkMigrationRecordCoversWorkerBundle
+    (:from :cowork-graph-connector/CoworkMigrationRecord)
+    (:to :cowork-graph-connector/CoworkWorkerBundle)
+    (:foreign-key :cowork-graph-connector/entityId))
 
-  (action :cowork-graph-connector/verify-cowork-docs-claims
-    (:target :cowork-graph-connector/CoworkKotobaScript)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Executes the verify-docs-claims Kotoba script to confirm that shadow output, wrangler main, and export ns names are aligned."))
+  (relation :cowork-graph-connector/coworkKotobaScriptProducesWorkerBundle
+    (:from :cowork-graph-connector/CoworkKotobaScript)
+    (:to :cowork-graph-connector/CoworkWorkerBundle)
+    (:foreign-key :cowork-graph-connector/entityId))
 
-  (action :cowork-graph-connector/record-cowork-migration
-    (:target :cowork-graph-connector/CoworkMigrationRecord)
+  (cross-relation :cowork-graph-connector/coworkGraphConnectorToRepositoryAnchor
+    (:from :cowork-graph-connector/CoworkBlueprintEntry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :cowork-graph-connector/repositoryAnchorId))
+
+  (cross-relation :cowork-graph-connector/coworkGraphConnectorToCanonicalParent
+    (:from :cowork-graph-connector/CoworkBlueprintEntry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :cowork-graph-connector/canonicalTargetId))
+
+  (action :cowork-graph-connector/register-cowork-blueprint-entry
+    (:target :cowork-graph-connector/CoworkBlueprintEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Logs a runtime migration event with source/target runtimes, date, and completion status."))
+    (:meaning "Registers a new blueprint classification entry with ISIC Rev.5 code and domain scope from blueprint.edn."))
 
   (action :cowork-graph-connector/qualify-cowork-kotoba-ingress
     (:target :cowork-graph-connector/CoworkKotobaScript)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a .kotoba script as having passed ingress capability qualification for native-aot or wasm-aot."))
+    (:meaning "Updates the ingress qualification mode of a Kotoba script artifact (native-aot, wasm-aot, or pending)."))
+
+  (action :cowork-graph-connector/compile-cowork-worker-bundle
+    (:target :cowork-graph-connector/CoworkWorkerBundle)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a shadow-cljs compilation event, verifying that the output path matches wrangler.jsonc main."))
+
+  (action :cowork-graph-connector/record-cowork-migration
+    (:target :cowork-graph-connector/CoworkMigrationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs a migration step from the TypeScript/Svelte stack to ClojureScript per ADR-0001."))
+
+  (action :cowork-graph-connector/verify-cowork-docs-claims
+    (:target :cowork-graph-connector/CoworkKotobaScript)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Triggers re-verification of documentation claims against the repository tree, checking shadow output, wrangler main, and export ns alignment."))
+
+  (action :cowork-graph-connector/register-cowork-route-handler
+    (:target :cowork-graph-connector/CoworkRouteHandler)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new decision-shaped route handler from the .cljc source, marking its testability without a browser."))
 
 )
