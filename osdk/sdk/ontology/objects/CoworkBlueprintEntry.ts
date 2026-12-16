@@ -1,7 +1,10 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { CoworkKotobaScript } from './CoworkKotobaScript.js';
 import type { CoworkWorkerBundle } from './CoworkWorkerBundle.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,19 +21,26 @@ import type {
 export namespace CoworkBlueprintEntry {
   export type PropertyKeys =
     | 'blueprintId'
+    | 'blueprintName'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'domainClassification'
+    | 'domainScope'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isicCode'
-    | 'registryStatus'
+    | 'isicRev5Code'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly classifiedBundles: CoworkWorkerBundle.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly kotobaScripts: CoworkKotobaScript.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly workerBundles: CoworkWorkerBundle.ObjectSet;
   }
 
   export interface Props {
@@ -43,15 +53,27 @@ export namespace CoworkBlueprintEntry {
     /**
      *   property status: active
      *
+     *   display name: 'BlueprintName'
+     */
+    readonly blueprintName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DomainClassification'
+     *   display name: 'DomainScope'
      */
-    readonly domainClassification: $PropType['string'] | undefined;
+    readonly domainScope: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +101,27 @@ export namespace CoworkBlueprintEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsicCode'
+     *   display name: 'IsicRev5Code'
      */
-    readonly isicCode: $PropType['string'] | undefined;
+    readonly isicRev5Code: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistryStatus'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registryStatus: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegisteredAt'
+     */
+    readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +164,7 @@ export interface CoworkBlueprintEntry extends $ObjectTypeDefinition {
     strictProps: CoworkBlueprintEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CoworkBlueprintEntry';
-    description: 'A registry entry in blueprint.edn that classifies the appview by ISIC code and domain.';
+    description: 'A governed blueprint classification entry from blueprint.edn, binding ISIC Rev.5 codes to domain scope.';
     displayName: 'Cowork Blueprint Entry';
     icon: {
       type: 'blueprint';
@@ -139,13 +173,16 @@ export interface CoworkBlueprintEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classifiedBundles: $ObjectMetadata.Link<CoworkWorkerBundle, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      kotobaScripts: $ObjectMetadata.Link<CoworkKotobaScript, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      workerBundles: $ObjectMetadata.Link<CoworkWorkerBundle, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -160,15 +197,27 @@ export interface CoworkBlueprintEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'BlueprintName'
+       */
+      blueprintName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DomainClassification'
+       *   display name: 'DomainScope'
        */
-      domainClassification: $PropertyDef<'string', 'nullable', 'single'>;
+      domainScope: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +245,27 @@ export interface CoworkBlueprintEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsicCode'
+       *   display name: 'IsicRev5Code'
        */
-      isicCode: $PropertyDef<'string', 'nullable', 'single'>;
+      isicRev5Code: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistryStatus'
+       *   display name: 'OntologyVerificationState'
        */
-      registryStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegisteredAt'
+       */
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

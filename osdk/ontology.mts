@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,119 +34,118 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-cowork under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objCoworkRouteHandler = defineObject({
-  apiName: "CoworkRouteHandler",
-  displayName: "Cowork Route Handler",
-  pluralDisplayName: "Cowork Route Handlers",
-  description: "A decision node in the .cljc routing layer that determines which handler responds to an incoming request.",
+export const objCoworkBlueprintEntry = defineObject({
+  apiName: "CoworkBlueprintEntry",
+  displayName: "Cowork Blueprint Entry",
+  pluralDisplayName: "Cowork Blueprint Entrys",
+  description: "A governed blueprint classification entry from blueprint.edn, binding ISIC Rev.5 codes to domain scope.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    handlerName: str(),
-    routePattern: str(),
-    isActive: bool(),
-    lastModified: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCoworkViewPage = defineObject({
-  apiName: "CoworkViewPage",
-  displayName: "Cowork View Page",
-  pluralDisplayName: "Cowork View Pages",
-  description: "A hiccup-rendered page definition in the view layer, representing a user-facing page served by the appview.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    pageName: str(),
-    renderFunction: str(),
-    designSystemRef: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCoworkWorkerBundle = defineObject({
-  apiName: "CoworkWorkerBundle",
-  displayName: "Cowork Worker Bundle",
-  pluralDisplayName: "Cowork Worker Bundles",
-  description: "The compiled shadow-cljs ESM bundle that serves as the Cloudflare Worker entry point.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    bundlePath: str(),
-    exportNamespace: str(),
-    wranglerMainRef: str(),
-    buildTimestamp: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    blueprintId: str(),
+    blueprintName: str(),
+    isicRev5Code: str(),
+    domainScope: str(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -153,7 +155,7 @@ export const objCoworkKotobaScript = defineObject({
   apiName: "CoworkKotobaScript",
   displayName: "Cowork Kotoba Script",
   pluralDisplayName: "Cowork Kotoba Scripts",
-  description: "A .kotoba S-form script used for rendering, smoke testing, or documentation verification.",
+  description: "A Kotoba S-form script artifact used for rendering, smoke-testing, or doc-claim verification.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -161,12 +163,69 @@ export const objCoworkKotobaScript = defineObject({
     entityId: str(),
     scriptPath: str(),
     scriptPurpose: str(),
-    ingressQualified: bool(),
-    lastRun: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    ingressMode: str(),
+    lastExecutedAt: ts(),
+    executionSucceeded: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCoworkWorkerBundle = defineObject({
+  apiName: "CoworkWorkerBundle",
+  displayName: "Cowork Worker Bundle",
+  pluralDisplayName: "Cowork Worker Bundles",
+  description: "A compiled shadow-cljs ESM bundle artifact referenced by wrangler.jsonc as the Worker main entry.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    bundlePath: str(),
+    sourceEntryNs: str(),
+    targetFormat: str(),
+    compiledAt: ts(),
+    wranglerMainMatches: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCoworkRouteHandler = defineObject({
+  apiName: "CoworkRouteHandler",
+  displayName: "Cowork Route Handler",
+  pluralDisplayName: "Cowork Route Handlers",
+  description: "A decision-shaped route handler from src/cowork/route.cljc that determines which handler responds to a request.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    handlerNs: str(),
+    routePattern: str(),
+    testableWithoutBrowser: bool(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,51 +235,103 @@ export const objCoworkMigrationRecord = defineObject({
   apiName: "CoworkMigrationRecord",
   displayName: "Cowork Migration Record",
   pluralDisplayName: "Cowork Migration Records",
-  description: "A record tracking the migration of a component from one runtime (TypeScript/Svelte) to another (ClojureScript/Kotoba).",
+  description: "A record of a migration step from the TypeScript/Svelte appview to ClojureScript, tracked per ADR-0001.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     migrationId: str(),
-    sourceRuntime: str(),
-    targetRuntime: str(),
-    migrationDate: ts(),
-    isComplete: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    fromStack: str(),
+    toStack: str(),
+    completedAt: ts(),
+    migrationCompleted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCoworkBlueprintEntry = defineObject({
-  apiName: "CoworkBlueprintEntry",
-  displayName: "Cowork Blueprint Entry",
-  pluralDisplayName: "Cowork Blueprint Entrys",
-  description: "A registry entry in blueprint.edn that classifies the appview by ISIC code and domain.",
+export const objCoworkViewPage = defineObject({
+  apiName: "CoworkViewPage",
+  displayName: "Cowork View Page",
+  pluralDisplayName: "Cowork View Pages",
+  description: "A rendered view page artifact from src/cowork/view.cljc using jp-go-dds hiccup rendering.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    blueprintId: str(),
-    isicCode: str(),
-    domainClassification: str(),
-    registryStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    pageNs: str(),
+    renderFramework: str(),
+    pageUrl: str(),
+    lastRenderedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCoworkRouteServesView = defineLink({
-  apiName: "coworkRouteServesView",
+export const linkCoworkBlueprintHasKotobaScript = defineLink({
+  apiName: "coworkBlueprintHasKotobaScript",
+  one: {
+    object: objCoworkBlueprintEntry,
+    metadata: {
+      apiName: "kotobaScripts",
+      displayName: "kotobaScripts",
+      pluralDisplayName: "kotobaScripts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCoworkKotobaScript,
+    metadata: {
+      apiName: "blueprintEntry",
+      displayName: "blueprintEntry",
+      pluralDisplayName: "blueprintEntry",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCoworkBlueprintHasWorkerBundle = defineLink({
+  apiName: "coworkBlueprintHasWorkerBundle",
+  one: {
+    object: objCoworkBlueprintEntry,
+    metadata: {
+      apiName: "workerBundles",
+      displayName: "workerBundles",
+      pluralDisplayName: "workerBundles",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCoworkWorkerBundle,
+    metadata: {
+      apiName: "blueprintEntry",
+      displayName: "blueprintEntry",
+      pluralDisplayName: "blueprintEntry",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCoworkRouteHandlerServesViewPage = defineLink({
+  apiName: "coworkRouteHandlerServesViewPage",
   one: {
     object: objCoworkRouteHandler,
     metadata: {
@@ -242,65 +353,19 @@ export const linkCoworkRouteServesView = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCoworkWorkerCompilesRoute = defineLink({
-  apiName: "coworkWorkerCompilesRoute",
-  one: {
-    object: objCoworkWorkerBundle,
-    metadata: {
-      apiName: "compiledHandlers",
-      displayName: "compiledHandlers",
-      pluralDisplayName: "compiledHandlers",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCoworkRouteHandler,
-    metadata: {
-      apiName: "compilingBundle",
-      displayName: "compilingBundle",
-      pluralDisplayName: "compilingBundle",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkCoworkKotobaVerifiesBundle = defineLink({
-  apiName: "coworkKotobaVerifiesBundle",
-  one: {
-    object: objCoworkKotobaScript,
-    metadata: {
-      apiName: "verifiedBundles",
-      displayName: "verifiedBundles",
-      pluralDisplayName: "verifiedBundles",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCoworkWorkerBundle,
-    metadata: {
-      apiName: "verifyingScript",
-      displayName: "verifyingScript",
-      pluralDisplayName: "verifyingScript",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkCoworkMigrationTargetsRoute = defineLink({
-  apiName: "coworkMigrationTargetsRoute",
+export const linkCoworkMigrationRecordCoversWorkerBundle = defineLink({
+  apiName: "coworkMigrationRecordCoversWorkerBundle",
   one: {
     object: objCoworkMigrationRecord,
     metadata: {
-      apiName: "migratedHandlers",
-      displayName: "migratedHandlers",
-      pluralDisplayName: "migratedHandlers",
+      apiName: "coveredBundles",
+      displayName: "coveredBundles",
+      pluralDisplayName: "coveredBundles",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCoworkRouteHandler,
+    object: objCoworkWorkerBundle,
     metadata: {
       apiName: "migrationRecord",
       displayName: "migrationRecord",
@@ -311,97 +376,86 @@ export const linkCoworkMigrationTargetsRoute = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCoworkBlueprintClassifiesWorker = defineLink({
-  apiName: "coworkBlueprintClassifiesWorker",
+export const linkCoworkKotobaScriptProducesWorkerBundle = defineLink({
+  apiName: "coworkKotobaScriptProducesWorkerBundle",
   one: {
-    object: objCoworkBlueprintEntry,
+    object: objCoworkKotobaScript,
     metadata: {
-      apiName: "classifiedBundles",
-      displayName: "classifiedBundles",
-      pluralDisplayName: "classifiedBundles",
+      apiName: "producedBundles",
+      displayName: "producedBundles",
+      pluralDisplayName: "producedBundles",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCoworkWorkerBundle,
     metadata: {
-      apiName: "classifyingBlueprint",
-      displayName: "classifyingBlueprint",
-      pluralDisplayName: "classifyingBlueprint",
+      apiName: "producingScript",
+      displayName: "producingScript",
+      pluralDisplayName: "producingScript",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionRegisterCoworkRouteHandler = defineCreateObjectAction({
-  objectType: objCoworkRouteHandler,
-  apiName: "register-cowork-route-handler",
-  displayName: "Register Cowork Route Handler",
-  description: "Registers a new route handler in the .cljc routing decision layer, assigning a route pattern and handler function name.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    handlerName: reqStr(),
-    routePattern: reqStr(),
-    isActive: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "coworkGraphConnectorToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "coworkGraphConnectorGovernedRecords",
+      displayName: "coworkGraphConnectorGovernedRecords",
+      pluralDisplayName: "coworkGraphConnectorGovernedRecords",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objCoworkBlueprintEntry,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionCompileCoworkWorkerBundle = defineCreateObjectAction({
-  objectType: objCoworkWorkerBundle,
-  apiName: "compile-cowork-worker-bundle",
-  displayName: "Compile Cowork Worker Bundle",
-  description: "Triggers a shadow-cljs compilation and records the output bundle path, export namespace, and build timestamp.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    bundlePath: reqStr(),
-    exportNamespace: reqStr(),
-    wranglerMainRef: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToCanonicalParent = defineLink({
+  apiName: "coworkGraphConnectorToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "coworkGraphConnectorDomainItems",
+      displayName: "coworkGraphConnectorDomainItems",
+      pluralDisplayName: "coworkGraphConnectorDomainItems",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objCoworkBlueprintEntry,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionVerifyCoworkDocsClaims = defineCreateObjectAction({
-  objectType: objCoworkKotobaScript,
-  apiName: "verify-cowork-docs-claims",
-  displayName: "Verify Cowork Docs Claims",
-  description: "Executes the verify-docs-claims Kotoba script to confirm that shadow output, wrangler main, and export ns names are aligned.",
+export const actionRegisterCoworkBlueprintEntry = defineCreateObjectAction({
+  objectType: objCoworkBlueprintEntry,
+  apiName: "register-cowork-blueprint-entry",
+  displayName: "Register Cowork Blueprint Entry",
+  description: "Registers a new blueprint classification entry with ISIC Rev.5 code and domain scope from blueprint.edn.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    scriptPath: reqStr(),
-    scriptPurpose: reqStr(),
-    ingressQualified: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordCoworkMigration = defineCreateObjectAction({
-  objectType: objCoworkMigrationRecord,
-  apiName: "record-cowork-migration",
-  displayName: "Record Cowork Migration",
-  description: "Logs a runtime migration event with source/target runtimes, date, and completion status.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    migrationId: reqStr(),
-    sourceRuntime: reqStr(),
-    targetRuntime: reqStr(),
+    blueprintId: reqStr(),
+    blueprintName: reqStr(),
+    isicRev5Code: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -414,13 +468,89 @@ export const actionQualifyCoworkKotobaIngress = defineCreateObjectAction({
   objectType: objCoworkKotobaScript,
   apiName: "qualify-cowork-kotoba-ingress",
   displayName: "Qualify Cowork Kotoba Ingress",
-  description: "Marks a .kotoba script as having passed ingress capability qualification for native-aot or wasm-aot.",
+  description: "Updates the ingress qualification mode of a Kotoba script artifact (native-aot, wasm-aot, or pending).",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     scriptPath: reqStr(),
     scriptPurpose: reqStr(),
-    ingressQualified: reqBool(),
+    ingressMode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCompileCoworkWorkerBundle = defineCreateObjectAction({
+  objectType: objCoworkWorkerBundle,
+  apiName: "compile-cowork-worker-bundle",
+  displayName: "Compile Cowork Worker Bundle",
+  description: "Records a shadow-cljs compilation event, verifying that the output path matches wrangler.jsonc main.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    bundlePath: reqStr(),
+    sourceEntryNs: reqStr(),
+    targetFormat: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordCoworkMigration = defineCreateObjectAction({
+  objectType: objCoworkMigrationRecord,
+  apiName: "record-cowork-migration",
+  displayName: "Record Cowork Migration Step",
+  description: "Logs a migration step from the TypeScript/Svelte stack to ClojureScript per ADR-0001.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    migrationId: reqStr(),
+    fromStack: reqStr(),
+    toStack: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyCoworkDocsClaims = defineCreateObjectAction({
+  objectType: objCoworkKotobaScript,
+  apiName: "verify-cowork-docs-claims",
+  displayName: "Verify Cowork Docs Claims",
+  description: "Triggers re-verification of documentation claims against the repository tree, checking shadow output, wrangler main, and export ns alignment.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    scriptPath: reqStr(),
+    scriptPurpose: reqStr(),
+    ingressMode: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRegisterCoworkRouteHandler = defineCreateObjectAction({
+  objectType: objCoworkRouteHandler,
+  apiName: "register-cowork-route-handler",
+  displayName: "Register Cowork Route Handler",
+  description: "Registers a new decision-shaped route handler from the .cljc source, marking its testability without a browser.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    handlerNs: reqStr(),
+    routePattern: reqStr(),
+    testableWithoutBrowser: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

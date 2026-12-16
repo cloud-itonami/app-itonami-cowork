@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyCoworkDocsClaims {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,23 +41,41 @@ export namespace verifyCoworkDocsClaims {
       nullable: false;
       type: 'string';
     };
+    executionSucceeded: {
+      displayName: 'ExecutionSucceeded';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    ingressQualified: {
-      displayName: 'IngressQualified';
+    ingressMode: {
+      displayName: 'IngressMode';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'string';
     };
-    lastRun: {
-      displayName: 'LastRun';
+    lastExecutedAt: {
+      displayName: 'LastExecutedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     scriptPath: {
       displayName: 'ScriptPath';
@@ -80,9 +104,11 @@ export namespace verifyCoworkDocsClaims {
   };
 
   /**
-   * Executes the verify-docs-claims Kotoba script to confirm that shadow output, wrangler main, and export ns names are aligned.
+   * Triggers re-verification of documentation claims against the repository tree, checking shadow output, wrangler main, and export ns alignment.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -91,11 +117,17 @@ export namespace verifyCoworkDocsClaims {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly executionSucceeded?: ActionParam.PrimitiveType<'boolean'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly ingressQualified: ActionParam.PrimitiveType<'boolean'>;
+    readonly ingressMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRun?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastExecutedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly scriptPath: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +141,7 @@ export namespace verifyCoworkDocsClaims {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Executes the verify-docs-claims Kotoba script to confirm that shadow output, wrangler main, and export ns names are aligned.
+     * Triggers re-verification of documentation claims against the repository tree, checking shadow output, wrangler main, and export ns alignment.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyCoworkDocsClaims.Params,
@@ -124,19 +156,23 @@ export namespace verifyCoworkDocsClaims {
 }
 
 /**
- * Executes the verify-docs-claims Kotoba script to confirm that shadow output, wrangler main, and export ns names are aligned.
+ * Triggers re-verification of documentation claims against the repository tree, checking shadow output, wrangler main, and export ns alignment.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"boolean">} [executionSucceeded]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} ingressQualified
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRun]
+ * @param {ActionParam.PrimitiveType<"string">} ingressMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastExecutedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} scriptPath
  * @param {ActionParam.PrimitiveType<"string">} scriptPurpose
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -145,7 +181,7 @@ export namespace verifyCoworkDocsClaims {
 export interface verifyCoworkDocsClaims extends ActionDefinition<verifyCoworkDocsClaims.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyCoworkDocsClaims';
-    description: 'Executes the verify-docs-claims Kotoba script to confirm that shadow output, wrangler main, and export ns names are aligned.';
+    description: 'Triggers re-verification of documentation claims against the repository tree, checking shadow output, wrangler main, and export ns alignment.';
     displayName: 'Verify Cowork Docs Claims';
     modifiedEntities: {
       CoworkKotobaScript: {

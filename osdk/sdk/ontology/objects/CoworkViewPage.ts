@@ -17,14 +17,18 @@ import type {
 
 export namespace CoworkViewPage {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'designSystemRef'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'pageName'
-    | 'renderFunction'
+    | 'lastRenderedAt'
+    | 'ontologyVerificationState'
+    | 'pageNs'
+    | 'pageUrl'
+    | 'renderFramework'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -36,15 +40,15 @@ export namespace CoworkViewPage {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DesignSystemRef'
+     *   display name: 'CreatedAt'
      */
-    readonly designSystemRef: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -72,15 +76,39 @@ export namespace CoworkViewPage {
     /**
      *   property status: active
      *
-     *   display name: 'PageName'
+     *   display name: 'LastRenderedAt'
      */
-    readonly pageName: $PropType['string'] | undefined;
+    readonly lastRenderedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RenderFunction'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly renderFunction: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PageNs'
+     */
+    readonly pageNs: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PageUrl'
+     */
+    readonly pageUrl: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RenderFramework'
+     */
+    readonly renderFramework: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +151,7 @@ export interface CoworkViewPage extends $ObjectTypeDefinition {
     strictProps: CoworkViewPage.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CoworkViewPage';
-    description: 'A hiccup-rendered page definition in the view layer, representing a user-facing page served by the appview.';
+    description: 'A rendered view page artifact from src/cowork/view.cljc using jp-go-dds hiccup rendering.';
     displayName: 'Cowork View Page';
     icon: {
       type: 'blueprint';
@@ -132,10 +160,10 @@ export interface CoworkViewPage extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       servingHandler: $ObjectMetadata.Link<CoworkRouteHandler, false>;
@@ -147,15 +175,15 @@ export interface CoworkViewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DesignSystemRef'
+       *   display name: 'CreatedAt'
        */
-      designSystemRef: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +211,39 @@ export interface CoworkViewPage extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PageName'
+       *   display name: 'LastRenderedAt'
        */
-      pageName: $PropertyDef<'string', 'nullable', 'single'>;
+      lastRenderedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RenderFunction'
+       *   display name: 'OntologyVerificationState'
        */
-      renderFunction: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PageNs'
+       */
+      pageNs: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PageUrl'
+       */
+      pageUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RenderFramework'
+       */
+      renderFramework: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

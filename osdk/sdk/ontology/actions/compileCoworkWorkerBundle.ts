@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compileCoworkWorkerBundle {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     bundlePath: {
       displayName: 'BundlePath';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    compiledAt: {
+      displayName: 'CompiledAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,23 +53,35 @@ export namespace compileCoworkWorkerBundle {
       nullable: false;
       type: 'string';
     };
-    exportNamespace: {
-      displayName: 'ExportNamespace';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceEntryNs: {
+      displayName: 'SourceEntryNs';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    targetFormat: {
+      displayName: 'TargetFormat';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,21 +95,23 @@ export namespace compileCoworkWorkerBundle {
       nullable: false;
       type: 'string';
     };
-    wranglerMainRef: {
-      displayName: 'WranglerMainRef';
+    wranglerMainMatches: {
+      displayName: 'WranglerMainMatches';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
+      nullable: true;
+      type: 'boolean';
     };
   };
 
   /**
-   * Triggers a shadow-cljs compilation and records the output bundle path, export namespace, and build timestamp.
+   * Records a shadow-cljs compilation event, verifying that the output path matches wrangler.jsonc main.
    */
   export interface Params {
-    readonly buildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly bundlePath: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compiledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,23 +121,27 @@ export namespace compileCoworkWorkerBundle {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly exportNamespace: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceEntryNs: ActionParam.PrimitiveType<'string'>;
+
+    readonly targetFormat: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly wranglerMainRef: ActionParam.PrimitiveType<'string'>;
+    readonly wranglerMainMatches?: ActionParam.PrimitiveType<'boolean'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers a shadow-cljs compilation and records the output bundle path, export namespace, and build timestamp.
+     * Records a shadow-cljs compilation event, verifying that the output path matches wrangler.jsonc main.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileCoworkWorkerBundle.Params,
@@ -132,29 +156,32 @@ export namespace compileCoworkWorkerBundle {
 }
 
 /**
- * Triggers a shadow-cljs compilation and records the output bundle path, export namespace, and build timestamp.
+ * Records a shadow-cljs compilation event, verifying that the output path matches wrangler.jsonc main.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [buildTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} bundlePath
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [compiledAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} exportNamespace
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceEntryNs
+ * @param {ActionParam.PrimitiveType<"string">} targetFormat
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} wranglerMainRef
+ * @param {ActionParam.PrimitiveType<"boolean">} [wranglerMainMatches]
  */
 export interface compileCoworkWorkerBundle extends ActionDefinition<compileCoworkWorkerBundle.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileCoworkWorkerBundle';
-    description: 'Triggers a shadow-cljs compilation and records the output bundle path, export namespace, and build timestamp.';
+    description: 'Records a shadow-cljs compilation event, verifying that the output path matches wrangler.jsonc main.';
     displayName: 'Compile Cowork Worker Bundle';
     modifiedEntities: {
       CoworkWorkerBundle: {
